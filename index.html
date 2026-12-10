@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validación Oficial - RAEE COLOMBIA S.A.S.</title>
+  <style>
+    body {
+      font-family: 'Century Gothic', Arial, sans-serif;
+      background-color: #f4f7f8;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 85vh;
+    }
+    .card {
+      background: #ffffff;
+      max-width: 400px;
+      width: 100%;
+      padding: 28px 24px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      text-align: center;
+      border-top: 6px solid #006B70;
+    }
+    .loader {
+      color: #006B70;
+      font-weight: bold;
+      font-size: 15px;
+      padding: 20px 0;
+    }
+    table {
+      width: 100%;
+      font-size: 14px;
+      text-align: left;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    td {
+      padding: 9px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .label { color: #666; width: 45%; }
+    .val { color: #222; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="contenedor">
+    <div class="loader">🔄 Verificando certificado oficial...</div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ ABAJO LA URL /exec PÚBLICA DEL PROPIETARIO (sin ?id= al final)
+    const URL_API_GOOGLE = "https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbyULwf94dnFdgYEOk-YnXBUHAYyYIjy5arYxQ83EbyRgIhzkSl15x0zqXsd0fhkGKln/exec";
+
+    const params = new URLSearchParams(window.location.search);
+    const idCert = params.get("id");
+    const caja = document.getElementById("contenedor");
+
+    if (!idCert) {
+      caja.innerHTML = `
+        <h3 style="color:#006B70; margin:0;">Sistema de Verificación QR</h3>
+        <p style="font-size:13px; color:#555; margin-top:10px;">Escanee el código QR impreso en su certificado de RAEE COLOMBIA S.A.S.</p>`;
+    } else {
+      fetch(`${URL_API_GOOGLE}?id=${encodeURIComponent(idCert)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (!data.encontrado) {
+            caja.style.borderTopColor = "#dc3545";
+            caja.innerHTML = `
+              <div style="font-size:44px;">❌</div>
+              <h2 style="color:#dc3545; margin:8px 0;">Certificado No Encontrado</h2>
+              <p style="font-size:13px; color:#555;">El consecutivo <b>${idCert}</b> no registra en nuestra base de datos oficial.</p>`;
+          } else {
+            caja.innerHTML = `
+              <div style="font-size:46px;">✅</div>
+              <h2 style="color:#006B70; margin:5px 0;">Validación Exitosa</h2>
+              <p style="font-size:13px; color:#555; margin-bottom:15px;">Certificado ambiental auténtico emitido por<br><b>RAEE COLOMBIA S.A.S.</b></p>
+              <table>
+                <tr><td class="label">Acta N°:</td><td class="val" style="color:#006B70;">${data.acta}</td></tr>
+                <tr><td class="label">Generador:</td><td class="val">${data.generador}</td></tr>
+                <tr><td class="label">Fecha de Gestión:</td><td class="val">${data.fecha}</td></tr>
+                <tr><td class="label" style="border:none;">Peso Certificado:</td><td class="val" style="border:none;">${data.peso}</td></tr>
+              </table>`;
+          }
+        })
+        .catch(() => {
+          caja.innerHTML = `<p style="color:#dc3545; font-weight:bold;">Error de conexión al verificar el documento. Intente nuevamente.</p>`;
+        });
+    }
+  </script>
+</body>
+</html>
